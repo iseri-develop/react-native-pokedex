@@ -1,24 +1,32 @@
 import { PokemonType } from "../constants/colors";
 
 export interface Pokemon {
+  id: string;
+
   name: string;
-  url: string;
+
   image: string;
+
   type: PokemonType;
 }
 
 export interface PokemonDetails {
+  id: number;
+
   name: string;
+
+  image: string;
+
+  types: PokemonType[];
+
   weight: number;
+
   height: number;
 
-  sprites: {
-    front_default: string;
-  };
+  stats: PokemonStat[];
+}
 
-  types: {
-    type: {
-      name: string;
-    };
-  }[];
+export interface PokemonStat {
+  name: string;
+  value: number;
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import {
   ActivityIndicator,
@@ -8,18 +8,24 @@ import {
   View,
 } from "react-native";
 
-import PokemonCard from "../src/components/PokemonCard";
+import PokemonCard from "@/src/components/PokemonCard";
 
-import { usePokemons } from "../src/hooks/usePokemons";
+import { usePokemons } from "@/src/hooks/usePokemons";
+
+import { useDebounce } from "@/src/hooks/useDebounce";
 
 export default function Home() {
   const { pokemons, loading, loadMore, loadPokemons } = usePokemons();
 
   const [search, setSearch] = useState("");
 
-  const filteredPokemons = pokemons.filter((pokemon) =>
-    pokemon.name.includes(search.toLowerCase()),
-  );
+  const debouncedSearch = useDebounce(search);
+
+  const filteredPokemons = useMemo(() => {
+    return pokemons.filter((pokemon) =>
+      pokemon.name.includes(debouncedSearch.toLowerCase()),
+    );
+  }, [pokemons, debouncedSearch]);
 
   if (loading && pokemons.length === 0) {
     return (

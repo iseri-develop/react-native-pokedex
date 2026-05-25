@@ -1,19 +1,23 @@
-import { Image, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Image, StyleSheet, Text, View } from "react-native";
 
 import { useEffect, useState } from "react";
 
-import { Stack, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 
 import { getPokemonDetails } from "../../src/services/api";
 
-import { capitalize } from "@/src/utils/format";
-
 import { PokemonDetails } from "../../src/types/pokemon";
+
+import { pokemonTypeColors } from "../../src/constants/colors";
 
 export default function Details() {
   const { name } = useLocalSearchParams();
 
   const [pokemon, setPokemon] = useState<PokemonDetails | null>(null);
+
+  const backgroundColor = pokemon
+    ? pokemonTypeColors[pokemon.types[0]]
+    : "#ef5350";
 
   useEffect(() => {
     async function loadPokemon() {
@@ -28,33 +32,34 @@ export default function Details() {
   if (!pokemon) {
     return (
       <View style={styles.loading}>
-        <Text>Carregando...</Text>
+        <ActivityIndicator size="large" color="#ef5350" />
       </View>
     );
   }
 
   return (
-    <>
-      <Stack.Screen
-        options={{
-          title: capitalize(String(name)),
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor,
+        },
+      ]}
+    >
+      <Image
+        source={{
+          uri: pokemon.image,
         }}
+        style={styles.image}
       />
 
-      <View style={styles.container}>
-        <Image
-          source={{
-            uri: pokemon.sprites.front_default,
-          }}
-          style={styles.image}
-        />
-
+      <View style={styles.card}>
         <Text style={styles.name}>{pokemon.name}</Text>
 
         <View style={styles.typesContainer}>
-          {pokemon.types.map((item) => (
-            <View key={item.type.name} style={styles.typeBadge}>
-              <Text style={styles.typeText}>{item.type.name}</Text>
+          {pokemon.types.map((type) => (
+            <View key={type} style={styles.typeBadge}>
+              <Text style={styles.typeText}>{type}</Text>
             </View>
           ))}
         </View>
@@ -62,8 +67,27 @@ export default function Details() {
         <Text style={styles.info}>Peso: {pokemon.weight}</Text>
 
         <Text style={styles.info}>Altura: {pokemon.height}</Text>
+
+        <View style={styles.stats}>
+          {pokemon.stats.map((stat) => (
+            <View key={stat.name} style={styles.statRow}>
+              <Text style={styles.statName}>{stat.name}</Text>
+
+              <View style={styles.progressBar}>
+                <View
+                  style={[
+                    styles.progress,
+                    {
+                      width: `${stat.value}%`,
+                    },
+                  ]}
+                />
+              </View>
+            </View>
+          ))}
+        </View>
       </View>
-    </>
+    </View>
   );
 }
 
@@ -76,25 +100,58 @@ const styles = StyleSheet.create({
 
   container: {
     flex: 1,
-    justifyContent: "center",
+
     alignItems: "center",
+
+    paddingTop: 40,
+  },
+
+  card: {
+    backgroundColor: "#fff",
+
+    width: "100%",
+
+    flex: 1,
+
+    marginTop: 20,
+
+    borderTopLeftRadius: 30,
+
+    borderTopRightRadius: 30,
+
+    padding: 20,
   },
 
   image: {
-    width: 200,
-    height: 200,
+    width: 220,
+
+    height: 220,
+  },
+
+  name: {
+    fontSize: 32,
+
+    fontWeight: "bold",
+
+    textTransform: "capitalize",
+
+    textAlign: "center",
   },
 
   typesContainer: {
     flexDirection: "row",
-    marginTop: 10,
+
+    justifyContent: "center",
+
+    marginVertical: 12,
   },
 
   typeBadge: {
     backgroundColor: "#ef5350",
 
+    paddingHorizontal: 14,
+
     paddingVertical: 6,
-    paddingHorizontal: 12,
 
     borderRadius: 20,
 
@@ -103,17 +160,49 @@ const styles = StyleSheet.create({
 
   typeText: {
     color: "#fff",
-    fontWeight: "bold",
-  },
 
-  name: {
-    fontSize: 32,
     fontWeight: "bold",
+
     textTransform: "capitalize",
   },
 
   info: {
-    fontSize: 20,
+    fontSize: 18,
+
     marginTop: 10,
+  },
+
+  stats: {
+    marginTop: 20,
+  },
+
+  statRow: {
+    marginBottom: 14,
+  },
+
+  statName: {
+    fontWeight: "bold",
+
+    marginBottom: 6,
+
+    textTransform: "capitalize",
+  },
+
+  progressBar: {
+    height: 10,
+
+    backgroundColor: "#ddd",
+
+    borderRadius: 10,
+
+    overflow: "hidden",
+  },
+
+  progress: {
+    height: 10,
+
+    backgroundColor: "#ef5350",
+
+    borderRadius: 10,
   },
 });
