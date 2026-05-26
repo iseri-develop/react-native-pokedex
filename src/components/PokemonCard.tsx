@@ -18,6 +18,8 @@ import { pokemonTypeColors } from "../constants/colors";
 
 import { useFavorites } from "../context/FavoritesContext";
 
+import { useTheme } from "../context/ThemeContext";
+
 type Props = {
   pokemon: Pokemon;
 };
@@ -30,6 +32,8 @@ function PokemonCard({ pokemon }: Props) {
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
   const scaleAnim = useRef(new Animated.Value(1)).current;
+
+  const { theme } = useTheme();
 
   function handleDetails() {
     router.push(`/pokemon/${pokemon.name}`);
@@ -72,6 +76,9 @@ function PokemonCard({ pokemon }: Props) {
 
           opacity: fadeAnim,
           transform: [{ scale: scaleAnim }],
+          borderWidth: 1,
+
+          borderColor: theme.border,
         },
       ]}
     >
@@ -81,7 +88,7 @@ function PokemonCard({ pokemon }: Props) {
           animatePress();
 
           setTimeout(() => {
-            handleDetails();
+            toggleFavorite(pokemon.name);
           }, 150);
         }}
       >
@@ -92,7 +99,15 @@ function PokemonCard({ pokemon }: Props) {
         />
       </TouchableOpacity>
 
-      <TouchableOpacity onPress={handleDetails} activeOpacity={0.8}>
+      <TouchableOpacity
+        onPress={() => {
+          animatePress();
+
+          setTimeout(() => {
+            handleDetails();
+          }, 150);
+        }}
+      >
         <Image
           source={{
             uri: pokemon.image,
@@ -100,7 +115,16 @@ function PokemonCard({ pokemon }: Props) {
           style={styles.image}
         />
 
-        <Text style={styles.name}>{pokemon.name}</Text>
+        <Text
+          style={[
+            styles.name,
+            {
+              color: theme.white,
+            },
+          ]}
+        >
+          {pokemon.name}
+        </Text>
       </TouchableOpacity>
     </Animated.View>
   );

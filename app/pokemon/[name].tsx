@@ -58,7 +58,13 @@ export default function Details() {
 
         <View style={styles.typesContainer}>
           {pokemon.types.map((type) => (
-            <View key={type} style={styles.typeBadge}>
+            <View
+              key={type}
+              style={[
+                styles.typeBadge,
+                { backgroundColor: pokemonTypeColors[type] },
+              ]}
+            >
               <Text style={styles.typeText}>{type}</Text>
             </View>
           ))}
@@ -147,8 +153,6 @@ const styles = StyleSheet.create({
   },
 
   typeBadge: {
-    backgroundColor: "#ef5350",
-
     paddingHorizontal: 14,
 
     paddingVertical: 6,

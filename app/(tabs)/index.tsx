@@ -14,6 +14,8 @@ import { usePokemons } from "@/src/hooks/usePokemons";
 
 import { useDebounce } from "@/src/hooks/useDebounce";
 
+import { useTheme } from "@/src/context/ThemeContext";
+
 export default function Home() {
   const { pokemons, loading, loadMore, loadPokemons } = usePokemons();
 
@@ -27,6 +29,8 @@ export default function Home() {
     );
   }, [pokemons, debouncedSearch]);
 
+  const { theme } = useTheme();
+
   if (loading && pokemons.length === 0) {
     return (
       <View style={styles.loading}>
@@ -36,12 +40,29 @@ export default function Home() {
   }
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: theme.background,
+        },
+      ]}
+    >
       <TextInput
         placeholder="Buscar Pokémon"
         value={search}
         onChangeText={setSearch}
-        style={styles.input}
+        style={[
+          styles.input,
+          {
+            backgroundColor: theme.card,
+
+            color: theme.text,
+
+            borderColor: theme.border,
+          },
+        ]}
+        placeholderTextColor={theme.subText}
       />
 
       <FlatList
